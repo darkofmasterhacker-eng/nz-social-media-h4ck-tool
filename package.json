@@ -1,0 +1,8 @@
+{
+  "name": "nawab-social-hack",
+  "version": "1.0.0",
+  "description": "Nawab Social Hack - Developer Nawab Zada Hacker☠️🦅",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
