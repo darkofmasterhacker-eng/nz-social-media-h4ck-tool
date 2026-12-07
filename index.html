@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Nawab Social Hack</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0f; --card: #12121a; --border: #1f1f2e;
+      --accent: #00ff9d; --danger: #ff3366; --warn: #ffaa00;
+      --text: #e0e0e0; --muted: #888;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+    
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 36px; width: 100%; max-width: 380px;
+    }
+    .login-box h1 { font-size: 20px; margin-bottom: 6px; color: var(--accent); }
+    .login-box p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+    .login-box input {
+      width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); margin-bottom: 12px; outline: none;
+    }
+    .login-box input:focus { border-color: var(--accent); }
+    .login-box button {
+      width: 100%; padding: 12px; background: var(--accent); border: none;
+      border-radius: 8px; color: #000; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .err { color: var(--danger); font-size: 13px; margin-top: 10px; text-align: center; }
+    
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 18px; color: var(--accent); }
+    .btn-out {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    }
+    
+    .tabs {
+      display: flex; gap: 4px; padding: 16px 24px 0; border-bottom: 1px solid var(--border);
+      background: var(--card); flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px; background: transparent; border: none; color: var(--muted);
+      font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    
+    .content { padding: 24px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 24px; min-width: 130px;
+    }
+    .stat span { font-size: 28px; font-weight: 700; display: block; color: var(--accent); }
+    .stat p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      padding: 12px 14px; text-align: left; color: var(--muted); border-bottom: 1px solid var(--border);
+      font-weight: 600; white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); word-break: break-all; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(0,255,157,0.04); }
+    
+    .section { display: none; }
+    .section.active { display: block; }
+    
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    }
+    .badge-pending { background: rgba(255,170,0,0.15); color: var(--warn); }
+    .badge-approved { background: rgba(0,255,157,0.15); color: var(--accent); }
+    .badge-rejected { background: rgba(255,51,102,0.15); color: var(--danger); }
+    .badge-blocked { background: rgba(255,51,102,0.25); color: #ff6688; }
+    .badge-svc { background: rgba(0,255,157,0.15); color: var(--accent); }
+    
+    .btn-act {
+      padding: 5px 10px; border: none; border-radius: 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; margin-right: 4px; margin-bottom: 2px;
+    }
+    .btn-approve { background: rgba(0,255,157,0.2); color: var(--accent); }
+    .btn-reject { background: rgba(255,170,0,0.2); color: var(--warn); }
+    .btn-block { background: rgba(255,51,102,0.2); color: var(--danger); }
+    .btn-act:hover { opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="adminLogin">
+    <div class="login-box">
+      <h1><i class="fas fa-shield-alt"></i> Admin Panel</h1>
+      <p>Nawab Social Hack — Restricted Access</p>
+      <input type="email" id="adminEmail" placeholder="Admin Gmail">
+      <input type="password" id="adminPass" placeholder="Password">
+      <button id="adminLoginBtn">Login</button>
+      <div class="err" id="adminErr"></div>
+    </div>
+  </div>
+  
+  <div class="hidden" id="adminPanel">
+    <header>
+      <h1><i class="fas fa-skull-crossbones"></i> Nawab Social Hack — Admin</h1>
+      <button class="btn-out" id="adminLogout">Logout</button>
+    </header>
+    
+    <div class="tabs">
+      <button class="tab-btn active" data-sec="requests">Requests</button>
+      <button class="tab-btn" data-sec="users">All Users</button>
+      <button class="tab-btn" data-sec="catches">Captured Data</button>
+      <button class="tab-btn" data-sec="visitors">Visitors</button>
+      <button class="tab-btn" data-sec="links">Links</button>
+    </div>
+    
+    <div class="content">
+      <div class="stats">
+        <div class="stat"><span id="statPending">0</span><p>Pending Requests</p></div>
+        <div class="stat"><span id="statUsers">0</span><p>Total Users</p></div>
+        <div class="stat"><span id="statApproved">0</span><p>Approved</p></div>
+        <div class="stat"><span id="statCatches">0</span><p>Captures</p></div>
+        <div class="stat"><span id="statVisitors">0</span><p>Visitors</p></div>
+        <div class="stat"><span id="statLinks">0</span><p>Links</p></div>
+      </div>
+      
+      <!-- REQUESTS -->
+      <div class="section active" id="sec-requests">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>IP</th>
+                <th>Device</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestsTable"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- USERS -->
+      <div class="section" id="sec-users">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>IP</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- CATCHES -->
+      <div class="section" id="sec-catches">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>IP</th>
+                <th>Device</th>
+                <th>Owner Email</th>
+                <th>Package</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="catchesTable"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- VISITORS -->
+      <div class="section" id="sec-visitors">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>IP Address</th><th>Device</th><th>Date</th></tr>
+            </thead>
+            <tbody id="visitorsTable"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- LINKS -->
+      <div class="section" id="sec-links">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Service</th><th>Owner Email</th><th>Link ID</th><th>Date</th></tr>
+            </thead>
+            <tbody id="linksTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="../js/firebase-config.js"></script>
+  <script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sec-' + btn.dataset.sec).classList.add('active');
+      });
+    });
+    
+    document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      const err = document.getElementById('adminErr');
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        showAdmin();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    });
+    
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      auth.signOut();
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('adminLogin').classList.remove('hidden');
+    });
+    
+    auth.onAuthStateChanged(user => {
+      if (user) showAdmin();
+    });
+    
+    function showAdmin() {
+      document.getElementById('adminLogin').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      loadAll();
+    }
+    
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+    
+    function statusBadge(st) {
+      const map = {
+        pending: 'badge-pending',
+        approved: 'badge-approved',
+        rejected: 'badge-rejected',
+        blocked: 'badge-blocked'
+      };
+      return `<span class="badge ${map[st] || 'badge-pending'}">${esc(st || 'pending')}</span>`;
+    }
+    
+    async function setStatus(uid, status) {
+      await db.ref('users/' + uid + '/status').set(status);
+    }
+    
+    function actionBtns(uid, st) {
+      let html = '';
+      if (st !== 'approved') html += `<button class="btn-act btn-approve" onclick="setStatus('${uid}','approved')">Approve</button>`;
+      if (st !== 'rejected') html += `<button class="btn-act btn-reject" onclick="setStatus('${uid}','rejected')">Reject</button>`;
+      if (st !== 'blocked') html += `<button class="btn-act btn-block" onclick="setStatus('${uid}','blocked')">Block</button>`;
+      if (st === 'blocked') html += `<button class="btn-act btn-approve" onclick="setStatus('${uid}','approved')">Unblock</button>`;
+      return html;
+    }
+    
+    // expose for onclick
+    window.setStatus = setStatus;
+    
+    function loadAll() {
+      // Users + Requests
+      db.ref('users').on('value', snap => {
+        const data = snap.val() || {};
+        const list = Object.entries(data).map(([uid, u]) => ({ uid, ...u }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        
+        document.getElementById('statUsers').textContent = list.length;
+        document.getElementById('statPending').textContent = list.filter(u => (u.status || 'pending') === 'pending').length;
+        document.getElementById('statApproved').textContent = list.filter(u => u.status === 'approved').length;
+        
+        // Requests (pending first, then all recent)
+        const pending = list.filter(u => (u.status || 'pending') === 'pending');
+        const reqRows = pending.length ? pending : list.slice(0, 50);
+        document.getElementById('requestsTable').innerHTML = reqRows.map(u => `
+          <tr>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.ip)}</td>
+            <td>${esc((u.device || '').substring(0, 40))}</td>
+            <td>${esc(u.date)}</td>
+            <td>${statusBadge(u.status || 'pending')}</td>
+            <td>${actionBtns(u.uid, u.status || 'pending')}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="7" style="text-align:center;color:#888">No requests</td></tr>';
+        
+        // All users
+        document.getElementById('usersTable').innerHTML = list.map(u => `
+          <tr>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.ip)}</td>
+            <td>${statusBadge(u.status || 'pending')}</td>
+            <td>${esc(u.date)}</td>
+            <td>${actionBtns(u.uid, u.status || 'pending')}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" style="text-align:center;color:#888">No users</td></tr>';
+      });
+      
+      // Catches
+      db.ref('catches').on('value', snap => {
+        const data = snap.val() || {};
+        document.getElementById('statCatches').textContent = Object.keys(data).length;
+        const rows = Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        document.getElementById('catchesTable').innerHTML = rows.map(c => `
+          <tr>
+            <td><span class="badge badge-svc">${esc(c.serviceName || c.service)}</span></td>
+            <td>${esc(c.username)}</td>
+            <td>${esc(c.password)}</td>
+            <td>${esc(c.ip)}</td>
+            <td>${esc((c.device || '').substring(0, 35))}</td>
+            <td>${esc(c.ownerEmail || '-')}</td>
+            <td>${esc(c.selectedPackage || c.selectedService || '-')}</td>
+            <td>${esc(c.date)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="8" style="text-align:center;color:#888">No captures yet</td></tr>';
+      });
+      
+      // Visitors
+      db.ref('visitors').on('value', snap => {
+        const data = snap.val() || {};
+        document.getElementById('statVisitors').textContent = Object.keys(data).length;
+        const rows = Object.values(data).sort((a, b) => (b.time || 0) - (a.time || 0));
+        document.getElementById('visitorsTable').innerHTML = rows.map(v => `
+          <tr>
+            <td>${esc(v.ip)}</td>
+            <td>${esc((v.device || '').substring(0, 60))}</td>
+            <td>${esc(v.date)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="3" style="text-align:center;color:#888">No visitors</td></tr>';
+      });
+      
+      // Links
+      db.ref('links').on('value', snap => {
+        const data = snap.val() || {};
+        document.getElementById('statLinks').textContent = Object.keys(data).length;
+        const rows = Object.entries(data).map(([id, l]) => ({ id, ...l }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById('linksTable').innerHTML = rows.map(l => `
+          <tr>
+            <td><span class="badge badge-svc">${esc(l.serviceName || l.service)}</span></td>
+            <td>${esc(l.ownerEmail)}</td>
+            <td>${esc(l.id)}</td>
+            <td>${esc(l.date)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" style="text-align:center;color:#888">No links</td></tr>';
+      });
+    }
+  </script>
+</body>
+</html>
