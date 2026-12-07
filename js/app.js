@@ -1,6 +1,3 @@
-// Nawab Social Hack - Main App
-// Developer: Nawab Zada Hacker☠️🦅
-
 const SERVICES = [
   { id: 'tiktok', name: 'TikTok Hack', icon: 'fab fa-tiktok', color: '#ff0050', desc: 'Free TikTok followers, likes, views & monetize unlock' },
   { id: 'facebook', name: 'Facebook Hack', icon: 'fab fa-facebook', color: '#1877f2', desc: 'Facebook account recovery & free boost tools' },
@@ -30,7 +27,6 @@ let userStatus = null;
 let followed = { 1: false, 2: false, 3: false };
 let catchesListener = null;
 
-// ========== LOCK SCREEN ==========
 (function initLock() {
   const unlocked = localStorage.getItem('nawab_unlocked');
   if (unlocked === '1') {
@@ -65,7 +61,6 @@ function checkVerify() {
   }
 }
 
-// Tabs
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -76,18 +71,15 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// Auth state
 auth.onAuthStateChanged(async (user) => {
   if (user) {
     currentUser = user;
     if (localStorage.getItem('nawab_unlocked') !== '1') return;
     
-    // Check user status
     const snap = await db.ref('users/' + user.uid).once('value');
     const data = snap.val();
     
     if (!data) {
-      // profile missing
       auth.signOut();
       return;
     }
@@ -96,7 +88,6 @@ auth.onAuthStateChanged(async (user) => {
     
     if (userStatus === 'pending') {
       showPendingScreen(data);
-      // listen for status change
       db.ref('users/' + user.uid + '/status').on('value', (s) => {
         const st = s.val();
         if (st === 'approved') {
@@ -204,7 +195,6 @@ function showToast(msg) {
   setTimeout(() => t.style.display = 'none', 4000);
 }
 
-// Register
 document.getElementById('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const username = document.getElementById('regUsername').value.trim();
@@ -229,14 +219,12 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     
     err.style.color = '#ffaa00';
     err.textContent = 'Account created! Waiting for admin approval...';
-    // onAuthStateChanged will show pending screen
   } catch (error) {
     err.style.color = '#ff3366';
     err.textContent = error.message;
   }
 });
 
-// Login
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('loginEmail').value.trim();
@@ -251,7 +239,6 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-// Logout
 document.getElementById('logoutBtn').addEventListener('click', () => {
   auth.signOut();
 });
@@ -284,7 +271,6 @@ async function loadUserData() {
     document.getElementById('linkCount').textContent = Object.keys(links).length;
   });
   
-  // Live catch count
   db.ref('catches').on('value', (snap) => {
     const data = snap.val() || {};
     const mine = Object.values(data).filter(c => c.ownerUid === currentUser.uid);
@@ -314,7 +300,6 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   
   const linkId = generateId();
   const base = window.location.origin + window.location.pathname.replace(/\/?index\.html$/, '/');
-  // Include owner uid in URL as backup so catch page always knows owner
   const targetUrl = base + 'pages/login.html?s=' + currentService.id + '&id=' + linkId + '&o=' + currentUser.uid;
   
   await db.ref('links/' + linkId).set({
@@ -354,11 +339,7 @@ function loadCatches(serviceId) {
     const data = snap.val() || {};
     const all = Object.entries(data).map(([key, c]) => ({ key, ...c }));
     
-    // Match by ownerUid
     let rows = all.filter(c => c.ownerUid === currentUser.uid && c.service === serviceId);
-    
-    // Also match by linkId if we have my links
-    // (ownerUid should be set from URL now)
     
     const allMine = all.filter(c => c.ownerUid === currentUser.uid);
     const el = document.getElementById('catchCount');
