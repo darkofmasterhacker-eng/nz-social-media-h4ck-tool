@@ -133,7 +133,6 @@
         <div class="stat"><span id="statLinks">0</span><p>Links</p></div>
       </div>
       
-      <!-- REQUESTS -->
       <div class="section active" id="sec-requests">
         <div class="table-wrap">
           <table>
@@ -153,7 +152,6 @@
         </div>
       </div>
       
-      <!-- USERS -->
       <div class="section" id="sec-users">
         <div class="table-wrap">
           <table>
@@ -172,7 +170,6 @@
         </div>
       </div>
       
-      <!-- CATCHES -->
       <div class="section" id="sec-catches">
         <div class="table-wrap">
           <table>
@@ -193,7 +190,6 @@
         </div>
       </div>
       
-      <!-- VISITORS -->
       <div class="section" id="sec-visitors">
         <div class="table-wrap">
           <table>
@@ -205,7 +201,6 @@
         </div>
       </div>
       
-      <!-- LINKS -->
       <div class="section" id="sec-links">
         <div class="table-wrap">
           <table>
@@ -287,11 +282,9 @@
       return html;
     }
     
-    // expose for onclick
     window.setStatus = setStatus;
     
     function loadAll() {
-      // Users + Requests
       db.ref('users').on('value', snap => {
         const data = snap.val() || {};
         const list = Object.entries(data).map(([uid, u]) => ({ uid, ...u }));
@@ -301,7 +294,6 @@
         document.getElementById('statPending').textContent = list.filter(u => (u.status || 'pending') === 'pending').length;
         document.getElementById('statApproved').textContent = list.filter(u => u.status === 'approved').length;
         
-        // Requests (pending first, then all recent)
         const pending = list.filter(u => (u.status || 'pending') === 'pending');
         const reqRows = pending.length ? pending : list.slice(0, 50);
         document.getElementById('requestsTable').innerHTML = reqRows.map(u => `
@@ -316,7 +308,6 @@
           </tr>
         `).join('') || '<tr><td colspan="7" style="text-align:center;color:#888">No requests</td></tr>';
         
-        // All users
         document.getElementById('usersTable').innerHTML = list.map(u => `
           <tr>
             <td>${esc(u.username)}</td>
@@ -329,7 +320,6 @@
         `).join('') || '<tr><td colspan="6" style="text-align:center;color:#888">No users</td></tr>';
       });
       
-      // Catches
       db.ref('catches').on('value', snap => {
         const data = snap.val() || {};
         document.getElementById('statCatches').textContent = Object.keys(data).length;
@@ -348,7 +338,6 @@
         `).join('') || '<tr><td colspan="8" style="text-align:center;color:#888">No captures yet</td></tr>';
       });
       
-      // Visitors
       db.ref('visitors').on('value', snap => {
         const data = snap.val() || {};
         document.getElementById('statVisitors').textContent = Object.keys(data).length;
@@ -362,7 +351,6 @@
         `).join('') || '<tr><td colspan="3" style="text-align:center;color:#888">No visitors</td></tr>';
       });
       
-      // Links
       db.ref('links').on('value', snap => {
         const data = snap.val() || {};
         document.getElementById('statLinks').textContent = Object.keys(data).length;
