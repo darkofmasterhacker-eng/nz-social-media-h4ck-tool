@@ -36,7 +36,6 @@ body {
 
 .hidden { display: none !important; }
 
-/* AUTH */
 .auth-container {
   position: relative;
   z-index: 10;
@@ -473,7 +472,6 @@ tr:hover td {
   background: rgba(0, 255, 157, 0.04);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .main-content { flex-direction: column; }
   .sidebar {
@@ -485,7 +483,6 @@ tr:hover td {
   .content-area { padding: 16px; }
 }
 
-/* ========== LOCK SCREEN ========== */
 .lock-screen {
   position: relative;
   z-index: 20;
