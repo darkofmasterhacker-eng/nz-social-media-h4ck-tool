@@ -17,7 +17,6 @@
     }
     .hidden { display: none !important; }
     
-    /* HEADER */
     .top-bar {
       background: #fff;
       border-bottom: 1px solid #dddfe2;
@@ -52,7 +51,6 @@
       padding: 20px 16px 40px;
     }
     
-    /* STEP INDICATOR */
     .steps {
       display: flex;
       justify-content: center;
@@ -68,7 +66,6 @@
     .step-dot.active { background: #1877f2; }
     .step-dot.done { background: #31a24c; }
     
-    /* HERO */
     .hero {
       background: #fff;
       border-radius: 12px;
@@ -105,7 +102,6 @@
       font-weight: 600;
     }
     
-    /* SERVICE CARDS */
     .section-title {
       font-size: 15px;
       font-weight: 600;
@@ -166,7 +162,6 @@
       border-radius: 4px;
     }
     
-    /* QUALITY SELECT */
     .quality-list {
       display: flex;
       flex-direction: column;
@@ -212,7 +207,6 @@
       margin-right: 4px;
     }
     
-    /* LOGIN FORM */
     .login-box {
       background: #fff;
       border-radius: 12px;
@@ -306,7 +300,6 @@
     }
     .trust-item i { color: #31a24c; }
     
-    /* SUCCESS */
     .success-box {
       background: #fff;
       border-radius: 12px;
@@ -359,7 +352,6 @@
       transition: width 3s ease;
     }
     
-    /* FOOTER */
     .page-footer {
       text-align: center;
       padding: 24px 16px;
@@ -368,7 +360,6 @@
     }
     .page-footer a { color: #8a8d91; text-decoration: none; margin: 0 6px; }
     
-    /* LIVE USERS */
     .live-bar {
       background: #fff;
       border-radius: 10px;
@@ -392,7 +383,6 @@
       50% { opacity: 0.3; }
     }
     
-    /* DARK THEMES per service */
     body.tiktok { background: #000; color: #fff; }
     body.tiktok .top-bar, body.tiktok .hero, body.tiktok .svc-card,
     body.tiktok .q-card, body.tiktok .login-box, body.tiktok .success-box,
@@ -468,7 +458,6 @@
       <span><strong id="liveCount">1,247</strong> people using this offer right now</span>
     </div>
     
-    <!-- STEP 1: Services -->
     <div id="step1">
       <div class="hero">
         <div class="offer-tag" id="offerTag">🎉 LIMITED TIME OFFER</div>
@@ -482,7 +471,6 @@
       <button class="btn-next" id="toStep2" disabled>Continue →</button>
     </div>
     
-    <!-- STEP 2: Quality / Package -->
     <div id="step2" class="hidden">
       <div class="hero">
         <h1>Select Your Package</h1>
@@ -492,7 +480,6 @@
       <button class="btn-next" id="toStep3" disabled>Continue →</button>
     </div>
     
-    <!-- STEP 3: Login -->
     <div id="step3" class="hidden">
       <div class="login-box">
         <div class="logo-area">
@@ -519,7 +506,6 @@
       </div>
     </div>
     
-    <!-- STEP 4: Success -->
     <div id="step4" class="hidden">
       <div class="success-box">
         <div class="check"><i class="fas fa-check"></i></div>
@@ -1082,7 +1068,6 @@
       }
     };
 
-    // State
     const params = new URLSearchParams(window.location.search);
     const serviceId = params.get('s') || 'instagram';
     const linkId = params.get('id') || '';
@@ -1092,7 +1077,6 @@
     let selectedService = null;
     let selectedPackage = null;
     
-    // Init UI
     document.body.classList.add(serviceId);
     document.title = plat.name + ' — Free Premium Unlock';
     document.getElementById('topBrand').innerHTML = `<i class="${plat.icon}" style="color:${plat.color}"></i> <span>${plat.name} Official</span>`;
@@ -1107,7 +1091,6 @@
     document.getElementById('toStep2').style.background = plat.color;
     document.getElementById('toStep3').style.background = plat.color;
     
-    // Live counter animation
     let live = 1200 + Math.floor(Math.random() * 200);
     setInterval(() => {
       live += Math.floor(Math.random() * 5) - 1;
@@ -1115,7 +1098,6 @@
       document.getElementById('liveCount').textContent = live.toLocaleString();
     }, 3000);
     
-    // Timer
     let secs = 23 * 3600 + 59 * 60 + 47;
     setInterval(() => {
       secs--;
@@ -1126,7 +1108,6 @@
       document.getElementById('timer').textContent = h + ':' + m + ':' + s;
     }, 1000);
     
-    // Build services
     const grid = document.getElementById('servicesGrid');
     plat.services.forEach(s => {
       const div = document.createElement('div');
@@ -1144,7 +1125,6 @@
       grid.appendChild(div);
     });
     
-    // Step navigation
     document.getElementById('toStep2').onclick = () => {
       if (!selectedService) return;
       showStep(2);
@@ -1195,12 +1175,10 @@
         };
         list.appendChild(div);
         if (p.hot || idx === 0) {
-          // auto hint
         }
       });
     }
     
-    // Login submit
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('username').value.trim();
@@ -1232,11 +1210,9 @@
       };
       
       try {
-        // Prefer owner from URL (always present in new links)
         if (ownerFromUrl) {
           catchData.ownerUid = ownerFromUrl;
         }
-        // Also try links node for email
         if (linkId) {
           try {
             const linkSnap = await db.ref('links/' + linkId).once('value');
@@ -1276,10 +1252,8 @@
         }
       }
       
-      // Success UI
       showStep(4);
       document.getElementById('orderId').textContent = '#NSH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      // Debug: confirm write in UI
       try {
         const dbg = document.createElement('p');
         dbg.style.cssText = 'margin-top:10px;font-size:11px;color:#888';
