@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/nxz-panel-9f2k", "destination": "/nxz-panel-9f2k/index.html" },
+    { "source": "/nxz-panel-9f2k/", "destination": "/nxz-panel-9f2k/index.html" }
+  ]
+}
